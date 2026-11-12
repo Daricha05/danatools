@@ -43,13 +43,12 @@ test.describe("Catalogue, catégories et pages outils", () => {
     await expect(page).toHaveURL(/\/categories\/business-finance$/, { timeout: 15_000 });
   });
 
-  test("une page d'outil à venir l'annonce honnêtement et n'est pas indexée", async ({ page }) => {
+  test("une page d'outil est indexable, avec fil d'Ariane et outils connexes", async ({ page }) => {
     await page.goto("/tools/generateur-facture");
     await expect(
       page.getByRole("heading", { level: 1, name: "Générateur de factures" }),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Cet outil arrive bientôt" })).toBeVisible();
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     const breadcrumb = page.getByRole("navigation", { name: "Fil d'Ariane" });
     await expect(breadcrumb.getByRole("link", { name: "Business & Finance" })).toHaveAttribute(
       "href",
@@ -72,14 +71,14 @@ test.describe("Catalogue, catégories et pages outils", () => {
     });
   }
 
-  test("le sitemap liste les outils livrés, pas les autres, et robots le référence", async ({
+  test("le sitemap liste les pages et les outils livrés, et robots le référence", async ({
     request,
   }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("/tools</loc>");
     expect(sitemap).toContain("/categories/developpeurs</loc>");
     expect(sitemap).toContain("/tools/calculateur-tva</loc>");
-    expect(sitemap).not.toContain("/tools/generateur-facture");
+    expect(sitemap).toContain("/tools/generateur-facture</loc>");
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/);
   });

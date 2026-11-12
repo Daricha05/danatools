@@ -1,6 +1,7 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import { CurrencyWorkspace } from "./currency/currency-workspace";
+import { InvoiceGeneratorClient, QuoteGeneratorClient } from "./documents/client-editors";
 
 /**
  * Interface interactive de chaque outil disponible, par slug.
@@ -20,6 +21,9 @@ export const toolWorkspaces: Partial<Record<string, ComponentType>> = {
   "generateur-qr-code": dynamic(() =>
     import("./qr-code/qr-code-generator").then((m) => m.QrCodeGenerator),
   ),
+  // Rendus uniquement dans le navigateur (voir client-editors.tsx).
+  "generateur-facture": InvoiceGeneratorClient,
+  "generateur-devis": QuoteGeneratorClient,
   // Composant serveur : charge les taux (en cache) avant d'afficher le convertisseur client.
   "convertisseur-devises": CurrencyWorkspace,
 };

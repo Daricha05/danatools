@@ -277,3 +277,30 @@
 input[type="search"]::-webkit-search-cancel-button {
   appearance: none;
 }
+
+/*
+ * Impression d'une facture ou d'un devis : l'éditeur place une copie du document directement
+ * sous <body> (.print-sheet). À l'impression, seule cette copie est affichée, en A4.
+ */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  body:has(> .print-sheet) {
+    background: #ffffff;
+  }
+
+  .print-sheet {
+    display: block;
+  }
+}

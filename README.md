@@ -94,6 +94,19 @@ Les tests unitaires sont placés à côté du code testé (`*.test.ts(x)`).
 
    La carte devient alors un lien et la page entre dans le sitemap. Un test empêche de passer un outil en `available` sans son interface.
 
+### Factures et devis
+
+Le code se trouve dans `src/features/tools/documents/`. Les deux outils partagent le même modèle (Zod), les mêmes calculs (`totals.ts`) et le même éditeur (React Hook Form).
+
+- **PDF :** il est généré dans le navigateur avec jsPDF, chargé seulement au clic sur « Télécharger le PDF ». La police standard de jsPDF n'encode que le Latin-1 : tout texte passe par `toPdfText` (`pdf-text.ts`). Sinon, ’ – … € disparaîtraient et l'espace insécable de `Intl` corromprait la ligne. Ne pas importer `pdf.ts` ailleurs que dynamiquement : les utilitaires partagés sont dans `format.ts`.
+- **Rendu côté navigateur uniquement :** l'éditeur est chargé avec `ssr: false` (`client-editors.tsx`), car `useFieldArray` appelle `crypto.randomUUID()` pendant le rendu, ce que le prérendu refuse. Le contenu de la page (mode d'emploi, FAQ) reste rendu côté serveur.
+- **Impression :** une copie du document est placée sous `<body>` (`.print-sheet`), et seule elle s'imprime (voir `globals.css`).
+- **Stockage local :**
+  - coordonnées du vendeur dans `localStorage`, uniquement si l'utilisateur coche « Mémoriser » ;
+  - devis transmis à la facture via `sessionStorage`, effacé dès sa lecture.
+
+  Rien n'est envoyé à un serveur.
+
 ### Taux de change
 
 Le convertisseur de devises utilise l'accès libre d'[ExchangeRate-API](https://www.exchangerate-api.com/docs/free) (`https://open.er-api.com/v6/latest/EUR`). Il ne demande pas de clé, est mis à jour une fois par jour et couvre MGA et XOF.

@@ -4,6 +4,7 @@ import { DownloadIcon } from "lucide-react";
 import { useState, type ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { downloadBlob } from "@/lib/download";
 
 export interface DownloadButtonProps extends Omit<
   ComponentProps<typeof Button>,
@@ -34,16 +35,7 @@ export function DownloadButton({
     setPending(true);
     setFailed(false);
     try {
-      const blob = await getContent();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      // Laisse au navigateur le temps de démarrer le téléchargement avant de libérer l'URL.
-      setTimeout(() => URL.revokeObjectURL(url), 0);
+      downloadBlob(await getContent(), filename);
     } catch {
       setFailed(true);
     } finally {

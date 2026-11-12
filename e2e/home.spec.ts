@@ -5,14 +5,17 @@ test.describe("Accueil : recherche et catégories", () => {
     await page.goto("/");
     const panel = page.getByRole("region", { name: "Outils" });
     await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(8);
-    // Seuls les 6 outils livrés sont des liens ; les 2 autres restent « Bientôt disponible ».
-    await expect(panel.getByRole("link")).toHaveCount(6);
-    await expect(panel.getByText("Bientôt disponible")).toHaveCount(2);
+    // Les 8 outils du MVP sont livrés : chaque carte est un lien.
+    await expect(panel.getByRole("link")).toHaveCount(8);
+    await expect(panel.getByText("Bientôt disponible")).toHaveCount(0);
     await expect(panel.getByRole("link", { name: "Calculateur de TVA" })).toHaveAttribute(
       "href",
       "/tools/calculateur-tva",
     );
-    await expect(panel.getByRole("link", { name: "Générateur de factures" })).toHaveCount(0);
+    await expect(panel.getByRole("link", { name: "Générateur de factures" })).toHaveAttribute(
+      "href",
+      "/tools/generateur-facture",
+    );
   });
 
   test("filtre sans tenir compte des accents puis affiche un état vide", async ({ page }) => {
