@@ -78,7 +78,7 @@ export const tools: readonly ToolDefinition[] = [
     category: "finance-conversion",
     keywords: ["devise", "change", "taux", "ariary", "mga", "euro", "eur", "dollar", "usd"],
     icon: "arrow-left-right",
-    status: "coming-soon",
+    status: "available",
   },
   {
     slug: "generateur-qr-code",
@@ -88,7 +88,7 @@ export const tools: readonly ToolDefinition[] = [
     category: "developpeurs",
     keywords: ["qr", "qrcode", "code qr", "wifi", "lien", "url"],
     icon: "qr-code",
-    status: "coming-soon",
+    status: "available",
   },
   {
     slug: "formateur-json",

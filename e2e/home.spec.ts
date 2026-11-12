@@ -5,9 +5,9 @@ test.describe("Accueil : recherche et catégories", () => {
     await page.goto("/");
     const panel = page.getByRole("region", { name: "Outils" });
     await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(8);
-    // Seuls les 4 outils livrés sont des liens ; les 4 autres restent « Bientôt disponible ».
-    await expect(panel.getByRole("link")).toHaveCount(4);
-    await expect(panel.getByText("Bientôt disponible")).toHaveCount(4);
+    // Seuls les 6 outils livrés sont des liens ; les 2 autres restent « Bientôt disponible ».
+    await expect(panel.getByRole("link")).toHaveCount(6);
+    await expect(panel.getByText("Bientôt disponible")).toHaveCount(2);
     await expect(panel.getByRole("link", { name: "Calculateur de TVA" })).toHaveAttribute(
       "href",
       "/tools/calculateur-tva",

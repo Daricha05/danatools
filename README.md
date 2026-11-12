@@ -89,10 +89,18 @@ Les tests unitaires sont placés à côté du code testé (`*.test.ts(x)`).
 1. Déclarer l'outil dans `src/lib/tools/registry.ts` : slug stable sans accent, catégorie, mots-clés, icône, statut `coming-soon`. Il apparaît alors dans l'accueil, le catalogue, sa catégorie et les outils connexes, avec la mention « Bientôt disponible ». Sa page `/tools/[slug]` est en `noindex`.
 2. Quand l'outil est prêt :
    - ajouter son interface dans `src/features/tools/workspaces.tsx` ;
-   - rédiger son contenu (mode d'emploi, exemple, FAQ) dans `src/lib/tools/content.ts` ;
+   - rédiger son contenu (mode d'emploi, exemple, FAQ) dans `src/features/tools/<outil>/content.ts`, puis l'enregistrer dans `src/features/tools/content.ts` ;
    - passer son statut à `available`.
 
    La carte devient alors un lien et la page entre dans le sitemap. Un test empêche de passer un outil en `available` sans son interface.
+
+### Taux de change
+
+Le convertisseur de devises utilise l'accès libre d'[ExchangeRate-API](https://www.exchangerate-api.com/docs/free) (`https://open.er-api.com/v6/latest/EUR`). Il ne demande pas de clé, est mis à jour une fois par jour et couvre MGA et XOF.
+
+- **Chargement :** côté serveur, avec `"use cache"` et `cacheLife("hours")`, soit au plus un appel par heure (`src/features/tools/currency/rates.ts`). La réponse est validée avant usage, et seules les 7 devises utiles sont transmises à la page.
+- **Conditions de la source :** le lien d'attribution « Rates By Exchange Rate API » doit rester visible sur la page, et la redistribution des données brutes est interdite.
+- **Si la source est indisponible :** aucun taux n'est inventé. L'outil propose de saisir un taux manuel, et il signale les taux de plus de 48 heures.
 
 ### SEO
 

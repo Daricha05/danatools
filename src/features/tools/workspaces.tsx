@@ -1,5 +1,6 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import { CurrencyWorkspace } from "./currency/currency-workspace";
 
 /**
  * Interface interactive de chaque outil disponible, par slug.
@@ -16,4 +17,9 @@ export const toolWorkspaces: Partial<Record<string, ComponentType>> = {
   "generateur-mot-de-passe": dynamic(() =>
     import("./password/password-generator").then((m) => m.PasswordGenerator),
   ),
+  "generateur-qr-code": dynamic(() =>
+    import("./qr-code/qr-code-generator").then((m) => m.QrCodeGenerator),
+  ),
+  // Composant serveur : charge les taux (en cache) avant d'afficher le convertisseur client.
+  "convertisseur-devises": CurrencyWorkspace,
 };
