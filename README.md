@@ -55,7 +55,7 @@ npx playwright install chromium   # une seule fois, pour les tests E2E
 
 ### Stack
 
-Next.js 16 (App Router, Cache Components) · React 19 · TypeScript strict · Tailwind CSS 4 · Vitest 5 + Testing Library · Playwright · ESLint 9 · Prettier.
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript strict · Tailwind CSS 4 · shadcn/ui (style `base-nova`, primitives Base UI) · icônes Lucide · police Geist · Vitest 5 + Testing Library · Playwright · ESLint 9 · Prettier.
 
 Les versions sont verrouillées par `package-lock.json`. Next.js 16 diffère sensiblement des versions précédentes : la documentation de référence est embarquée dans `node_modules/next/dist/docs/` (voir `AGENTS.md`).
 
@@ -63,14 +63,48 @@ Les versions sont verrouillées par `package-lock.json`. Next.js 16 diffère sen
 
 ```text
 src/
-├── app/          # Routes App Router
-└── test/         # Configuration commune des tests unitaires
-e2e/              # Tests Playwright
-docs/             # Spécifications produit
-.github/workflows # CI : format, lint, typecheck, tests, build, E2E
+├── app/                # Routes : /, /tools, /tools/[slug], /categories/[slug], sitemap, robots, 404
+├── components/
+│   ├── common/         # Composants DanaTools réutilisables (CopyButton, DownloadButton, PageBreadcrumb, JsonLd…)
+│   ├── layout/         # Header, footer, menu mobile, thème, conteneur, logo
+│   ├── tools/          # Hero, bande sombre, cartes, grille, explorateur (recherche + onglets), contenu des pages outils
+│   └── ui/             # Composants shadcn/ui (générés par la CLI, voir ci-dessous)
+├── config/             # Configuration du site et navigation (liens `ready` uniquement)
+├── features/tools/     # Interfaces des outils (`workspaces.tsx`, rempli aux lots 3 à 5)
+├── lib/
+│   ├── tools/          # Registre des outils, recherche, contenu éditorial
+│   ├── seo/            # Données structurées JSON-LD
+│   └── utils.ts        # `cn()` (fusion de classes Tailwind)
+└── test/               # Configuration commune des tests unitaires
+.claude/                # Skill de design Impeccable pour Claude Code
+e2e/                    # Tests Playwright
+docs/                   # Spécifications produit
+.github/workflows       # CI : format, lint, typecheck, tests, build, E2E
 ```
 
 Les tests unitaires sont placés à côté du code testé (`*.test.ts(x)`).
+
+### Ajouter ou livrer un outil
+
+1. Déclarer l'outil dans `src/lib/tools/registry.ts` : slug stable sans accent, catégorie, mots-clés, icône, statut `coming-soon`. Il apparaît alors dans l'accueil, le catalogue, sa catégorie et les outils connexes, avec la mention « Bientôt disponible ». Sa page `/tools/[slug]` est en `noindex`.
+2. Quand l'outil est prêt :
+   - ajouter son interface dans `src/features/tools/workspaces.tsx` ;
+   - rédiger son contenu (mode d'emploi, exemple, FAQ) dans `src/lib/tools/content.ts` ;
+   - passer son statut à `available`.
+
+   La carte devient alors un lien et la page entre dans le sitemap. Un test empêche de passer un outil en `available` sans son interface.
+
+### SEO
+
+Métadonnées propres à chaque page (titre, description, canonique), `sitemap.xml` et `robots.txt` générés depuis le registre, et JSON-LD `BreadcrumbList` (plus `FAQPage` quand une FAQ existe). Avec Cache Components, un slug inconnu affiche la page 404 avec un statut HTTP 200 et un `noindex` : c'est le comportement documenté de Next.js pour les pages en streaming.
+
+### Design system
+
+- **Composants** : [shadcn/ui](https://ui.shadcn.com) dans `src/components/ui/`. Ajouter un composant : `npx shadcn@latest add <nom>`. Ces fichiers sont adaptés à DanaTools (textes en français, survol du bouton principal, variantes d'alerte `info`/`success`/`warning`) : relire le diff avant toute régénération avec `--overwrite`. Nos composants maison vont dans `src/components/common/`.
+- **Couleurs** : tokens CSS dans `src/app/globals.css`, selon la convention shadcn (`bg-primary` / `text-primary-foreground`, `bg-muted` / `text-muted-foreground`, `bg-accent`…) plus `success`, `warning`, `destructive-soft`. Utiliser les tokens plutôt que des couleurs Tailwind brutes : le thème sombre suit automatiquement. Contrastes vérifiés WCAG AA.
+- **Thème** : attribut `data-theme` sur `<html>` (et non la classe `.dark` par défaut de shadcn), appliqué avant le premier rendu par `ThemeScript`. La variante `dark:` des composants shadcn est branchée dessus.
+- **Liens en forme de bouton** : `className={buttonVariants({ variant, size })}` sur un `<Link>`.
+- **Revue de design** : la skill Impeccable (`/impeccable critique|audit|polish …`) est installée dans `.claude/skills/`.
 
 ### Variables d'environnement
 

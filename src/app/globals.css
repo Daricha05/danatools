@@ -1,26 +1,279 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+/*
+ * Utilitaires `dark:` (utilisés aussi par les composants shadcn/ui) : actifs quand
+ * <html data-theme="dark">. L'attribut est posé avant le premier rendu par ThemeScript.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Tokens de couleur DanaTools, nommés selon la convention shadcn/ui
+ * (`--x` = fond, `--x-foreground` = texte posé dessus).
+ * Contrastes vérifiés (WCAG 2.1 AA) : texte ≥ 4,5:1, éléments d'interface ≥ 3:1.
+ * Écarts volontaires vs le cahier des charges :
+ *  - success #15803D au lieu de #16A34A (3,3:1 seulement en texte sur blanc) ;
+ *  - bordure des champs (--input) #8090A4 (3,26:1) pour rester perceptible ;
+ *  - texte secondaire #5A6A80 au lieu de #64748B (lisible aussi sur --muted).
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --radius: 0.625rem;
+
+  --background: #f8fafc;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #6d4aff;
+  --primary-hover: #5735e8;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #111827;
+  --muted: #f1f5f9;
+  --muted-foreground: #5a6a80;
+  /* Fond de survol / mise en avant, teinté de la couleur de marque. */
+  --accent: #efebff;
+  --accent-foreground: #5735e8;
+  --destructive: #b91c1c;
+  --destructive-soft: #fef2f2;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --border: #e2e8f0;
+  --input: #8090a4;
+  --ring: #6d4aff;
+
+  /* Hero de l'accueil : dégradé rose-lavande → pervenche (maquette validée). */
+  --hero-1: #cba1e2;
+  --hero-2: #c8b6f4;
+  --hero-3: #978ff2;
+  --hero-4: #dfe1ef;
+  --hero-foreground: #111827;
+  --hero-muted: #232a42;
+  /* Ruban des cartes mises en avant. */
+  --ribbon: #f5b3ea;
+  --ribbon-foreground: #4a044e;
+}
+
+/*
+ * Thème sombre : anthracite neutre de la maquette (texte 14,7:1, texte secondaire ≥ 5,47:1).
+ * Valeurs dupliquées pour couvrir aussi le cas sans JavaScript.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #161618;
+  --foreground: #f4f4f5;
+  --card: #212025;
+  --card-foreground: #f4f4f5;
+  --popover: #212025;
+  --popover-foreground: #f4f4f5;
+  --primary: #6d4aff;
+  --primary-hover: #5735e8;
+  --primary-foreground: #ffffff;
+  --secondary: #2c2b31;
+  --secondary-foreground: #f4f4f5;
+  --muted: #2c2b31;
+  --muted-foreground: #a1a1aa;
+  --accent: #251e4f;
+  --accent-foreground: #a898ff;
+  --destructive: #f87171;
+  --destructive-soft: #2e1416;
+  --success: #4ade80;
+  --success-soft: #0f2a1c;
+  --warning: #fbbf24;
+  --warning-soft: #2e2410;
+  --border: #3a3940;
+  --input: #71717a;
+  --ring: #a898ff;
+  --hero-1: #4a2f8a;
+  --hero-2: #2b1d63;
+  --hero-3: #3a2470;
+  --hero-4: #161618;
+  --hero-foreground: #f8fafc;
+  --hero-muted: #cbd2e6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --background: #161618;
+    --foreground: #f4f4f5;
+    --card: #212025;
+    --card-foreground: #f4f4f5;
+    --popover: #212025;
+    --popover-foreground: #f4f4f5;
+    --primary: #6d4aff;
+    --primary-hover: #5735e8;
+    --primary-foreground: #ffffff;
+    --secondary: #2c2b31;
+    --secondary-foreground: #f4f4f5;
+    --muted: #2c2b31;
+    --muted-foreground: #a1a1aa;
+    --accent: #251e4f;
+    --accent-foreground: #a898ff;
+    --destructive: #f87171;
+    --destructive-soft: #2e1416;
+    --success: #4ade80;
+    --success-soft: #0f2a1c;
+    --warning: #fbbf24;
+    --warning-soft: #2e2410;
+    --border: #3a3940;
+    --input: #71717a;
+    --ring: #a898ff;
+    --hero-1: #4a2f8a;
+    --hero-2: #2b1d63;
+    --hero-3: #3a2470;
+    --hero-4: #161618;
+    --hero-foreground: #f8fafc;
+    --hero-muted: #cbd2e6;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --color-ribbon: var(--ribbon);
+  --color-ribbon-foreground: var(--ribbon-foreground);
+
+  /* `--font-geist` est défini par next/font sur <html>. */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Surfaces du navigateur aux couleurs de la marque. */
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 28%, transparent);
+    color: inherit;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+
+  /* Focus visible pour les éléments natifs (les composants shadcn ont leur propre anneau). */
+  a:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Fond du hero : taches de couleur superposées sur la teinte de base. */
+  .hero-surface {
+    background:
+      radial-gradient(60% 85% at 12% 8%, var(--hero-1), transparent 70%),
+      radial-gradient(55% 75% at 88% 62%, var(--hero-3), transparent 70%),
+      radial-gradient(45% 55% at 6% 96%, var(--hero-4), transparent 75%), var(--hero-2);
+  }
+
+  /* Grain photographique : bruit SVG inline désaturé (aucune image téléchargée). */
+  .hero-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.5 .5 .5 0 -.28 .5 .5 .5 0 -.28 .5 .5 .5 0 -.28 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.42;
+    mix-blend-mode: overlay;
+  }
+
+  /* Trame de points fine des cartes mises en avant (maquette). */
+  .card-dots {
+    background-image: radial-gradient(rgb(255 255 255 / 0.11) 1px, transparent 1.4px);
+    background-size: 11px 11px;
+  }
+
+  /* Ruban marque-page des cartes mises en avant. */
+  .ribbon-shape {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  }
+}
+
+/*
+ * Bande sombre de l'accueil : anthracite neutre de la maquette (et non le bleu nuit du thème
+ * sombre global). Contrastes vérifiés : texte 14,7:1, texte secondaire ≥ 5,47:1.
+ */
+[data-theme="dark"].band-charcoal {
+  --background: #161618;
+  --foreground: #f4f4f5;
+  --card: #212025;
+  --card-foreground: #f4f4f5;
+  --popover: #212025;
+  --popover-foreground: #f4f4f5;
+  --secondary: #2c2b31;
+  --secondary-foreground: #f4f4f5;
+  --muted: #2c2b31;
+  --muted-foreground: #a1a1aa;
+  --border: #3a3940;
+  --input: #71717a;
+}
+
+/* La croix native des champs de recherche est remplacée par un bouton stylé. */
+input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
 }
