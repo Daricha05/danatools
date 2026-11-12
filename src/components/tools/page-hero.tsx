@@ -24,7 +24,7 @@ export function PageHero({
   className,
 }: PageHeroProps) {
   return (
-    <section className="hero-surface hero-grain relative -mt-16 overflow-hidden pt-16 text-hero-foreground">
+    <section className="hero-surface relative -mt-16 overflow-hidden pt-16 text-hero-foreground">
       <Container
         className={cn(
           "relative z-10 flex flex-col",

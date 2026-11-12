@@ -48,10 +48,12 @@
   --ring: #6d4aff;
 
   /* Hero de l'accueil : dégradé rose-lavande → pervenche (maquette validée). */
-  --hero-1: #cba1e2;
-  --hero-2: #c8b6f4;
-  --hero-3: #978ff2;
-  --hero-4: #dfe1ef;
+  /* Hero : dégradé de gauche (lavande très claire) à droite (violet), avec deux grands arcs. */
+  --hero-1: #f8f2ff;
+  --hero-2: #e6cffb;
+  --hero-3: #c386f6;
+  --hero-4: #ae55f4;
+  --hero-wave: rgb(255 255 255 / 0.22);
   --hero-foreground: #111827;
   --hero-muted: #232a42;
   /* Ruban des cartes mises en avant. */
@@ -89,10 +91,11 @@
   --border: #3a3940;
   --input: #71717a;
   --ring: #a898ff;
-  --hero-1: #4a2f8a;
+  --hero-1: #1b1230;
   --hero-2: #2b1d63;
-  --hero-3: #3a2470;
-  --hero-4: #161618;
+  --hero-3: #4a2f8a;
+  --hero-4: #5b2fa8;
+  --hero-wave: rgb(255 255 255 / 0.05);
   --hero-foreground: #f8fafc;
   --hero-muted: #cbd2e6;
 }
@@ -124,10 +127,11 @@
     --border: #3a3940;
     --input: #71717a;
     --ring: #a898ff;
-    --hero-1: #4a2f8a;
+    --hero-1: #1b1230;
     --hero-2: #2b1d63;
-    --hero-3: #3a2470;
-    --hero-4: #161618;
+    --hero-3: #4a2f8a;
+    --hero-4: #5b2fa8;
+    --hero-wave: rgb(255 255 255 / 0.05);
     --hero-foreground: #f8fafc;
     --hero-muted: #cbd2e6;
   }
@@ -223,23 +227,18 @@
 }
 
 @layer components {
-  /* Fond du hero : taches de couleur superposées sur la teinte de base. */
+  /* Fond du hero : dégradé horizontal et deux arcs translucides (aucune image). */
   .hero-surface {
     background:
-      radial-gradient(60% 85% at 12% 8%, var(--hero-1), transparent 70%),
-      radial-gradient(55% 75% at 88% 62%, var(--hero-3), transparent 70%),
-      radial-gradient(45% 55% at 6% 96%, var(--hero-4), transparent 75%), var(--hero-2);
-  }
-
-  /* Grain photographique : bruit SVG inline désaturé (aucune image téléchargée). */
-  .hero-grain::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.5 .5 .5 0 -.28 .5 .5 .5 0 -.28 .5 .5 .5 0 -.28 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.42;
-    mix-blend-mode: overlay;
+      radial-gradient(75% 130% at 105% 112%, var(--hero-wave) 0 56%, transparent 56.4%),
+      radial-gradient(55% 110% at 72% -12%, var(--hero-wave) 0 55%, transparent 55.4%),
+      linear-gradient(
+        100deg,
+        var(--hero-1) 0%,
+        var(--hero-2) 35%,
+        var(--hero-3) 68%,
+        var(--hero-4) 100%
+      );
   }
 
   /* Trame de points fine des cartes mises en avant (maquette). */
