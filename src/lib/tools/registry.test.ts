@@ -4,7 +4,10 @@ import {
   categories,
   getCategoriesWithTools,
   getRelatedTools,
+  getSubcategories,
   getToolBySlug,
+  getToolsByCategory,
+  getTopLevelCategoriesWithTools,
   tools,
 } from "./registry";
 
@@ -28,8 +31,8 @@ describe("registre des outils", () => {
     for (const tool of tools.filter((t) => t.ribbon)) expect(tool.featured).toBe(true);
   });
 
-  it("contient les 8 outils du MVP", () => {
-    expect(tools).toHaveLength(8);
+  it("contient les 19 outils livrés", () => {
+    expect(tools).toHaveLength(19);
     expect(getToolBySlug("calculateur-tva")?.name).toBe("Calculateur de TVA");
     expect(getToolBySlug("inconnu")).toBeUndefined();
   });
@@ -50,7 +53,36 @@ describe("registre des outils", () => {
   });
 
   it("ne liste que les catégories non vides", () => {
-    const listed = getCategoriesWithTools().map((c) => c.slug);
-    for (const slug of listed) expect(tools.some((t) => t.category === slug)).toBe(true);
+    for (const category of getCategoriesWithTools()) {
+      expect(getToolsByCategory(category.slug).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("range les sous-catégories sous une catégorie principale, sur un seul niveau", () => {
+    for (const category of categories.filter((c) => c.parent)) {
+      const parent = categories.find((c) => c.slug === category.parent);
+      expect(parent).toBeDefined();
+      expect(parent?.parent).toBeUndefined();
+    }
+    expect(getTopLevelCategoriesWithTools().map((c) => c.slug)).toEqual([
+      "business-finance",
+      "finance-conversion",
+      "informatique",
+    ]);
+    expect(getSubcategories("informatique").map((c) => c.shortName)).toEqual([
+      "Code & données",
+      "Encodage",
+      "Sécurité",
+      "Web & API",
+      "DevOps",
+      "Design",
+    ]);
+  });
+
+  it("une catégorie principale regroupe les outils de ses sous-catégories", () => {
+    const slugs = getToolsByCategory("informatique").map((t) => t.slug);
+    expect(slugs).toHaveLength(14);
+    expect(slugs).toContain("calculateur-chmod");
+    expect(slugs).not.toContain("calculateur-tva");
   });
 });

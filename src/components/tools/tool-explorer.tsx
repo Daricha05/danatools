@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { isInCategory } from "@/lib/tools/registry";
 import { searchTools } from "@/lib/tools/search";
 import type { ToolCategory, ToolDefinition } from "@/lib/tools/types";
 import { PageHero } from "./page-hero";
@@ -25,12 +26,13 @@ const ALL = "all";
 type SortOrder = "default" | "alpha";
 
 const tabClass =
-  "h-12 flex-none px-4 text-[15px] text-foreground/75 sm:min-w-28 data-active:text-accent-foreground after:bg-primary group-data-horizontal/tabs:after:bottom-0 group-data-horizontal/tabs:after:h-[3px] focus-visible:ring-inset";
+  "h-12 min-w-0 flex-1 px-1.5 text-sm sm:flex-none sm:px-4 sm:text-[15px] text-foreground/75 sm:min-w-28 data-active:text-accent-foreground after:bg-primary group-data-horizontal/tabs:after:bottom-0 group-data-horizontal/tabs:after:h-[3px] focus-visible:ring-inset";
 
 interface ToolExplorerProps {
   /** Titre et accroche du hero, rendus côté serveur. */
   heading: ReactNode;
   tools: readonly ToolDefinition[];
+  /** Toutes les catégories non vides ; les sous-catégories (`parent`) s'affichent sous leur onglet. */
   categories: readonly ToolCategory[];
   /** `home` pour l'accueil, `compact` pour le catalogue. */
   size?: "home" | "compact";
@@ -54,6 +56,7 @@ export function ToolExplorer({
 }: ToolExplorerProps) {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<string>(ALL);
+  const [subTab, setSubTab] = useState<string>(ALL);
   const [sort, setSort] = useState<SortOrder>("default");
   const deferredQuery = useDeferredValue(query);
   const resultsRef = useRef<HTMLElement>(null);
@@ -62,21 +65,31 @@ export function ToolExplorer({
   const sortId = useId();
   const titleId = useId();
 
+  const topCategories = categories.filter((c) => !c.parent);
+  const subcategories = categories.filter((c) => c.parent !== undefined && c.parent === tab);
+  // Filtre effectif : la sous-catégorie choisie, sinon l'onglet principal.
+  const filter = subTab !== ALL && subcategories.some((c) => c.slug === subTab) ? subTab : tab;
+
   const results = useMemo(() => {
     const filtered = searchTools(tools, deferredQuery, categories).filter(
-      (tool) => tab === ALL || tool.category === tab,
+      (tool) => filter === ALL || isInCategory(tool, filter, categories),
     );
     return sort === "alpha"
       ? [...filtered].sort((a, b) => a.name.localeCompare(b.name, "fr"))
       : filtered;
-  }, [tools, categories, deferredQuery, tab, sort]);
+  }, [tools, categories, deferredQuery, filter, sort]);
 
-  const activeCategory = categories.find((c) => c.slug === tab);
+  const activeCategory = categories.find((c) => c.slug === filter);
   const countLabel = `${results.length} outil${results.length > 1 ? "s" : ""}`;
+
+  function changeTab(value: string) {
+    setTab(value);
+    setSubTab(ALL);
+  }
 
   function reset() {
     setQuery("");
-    setTab(ALL);
+    changeTab(ALL);
   }
 
   const content =
@@ -154,7 +167,7 @@ export function ToolExplorer({
       </PageHero>
 
       <ToolBand ref={resultsRef} id="outils" labelledBy={titleId}>
-        <Tabs value={tab} onValueChange={(value) => setTab(String(value))} className="gap-6">
+        <Tabs value={tab} onValueChange={(value) => changeTab(String(value))} className="gap-6">
           <ToolBandPanel
             title={panelTitle}
             titleId={titleId}
@@ -184,12 +197,12 @@ export function ToolExplorer({
             <TabsList
               variant="line"
               aria-label="Catégories d'outils"
-              className="mt-3 -mb-px w-full justify-start gap-0 overflow-x-auto [mask-image:linear-gradient(to_right,black_82%,transparent)] group-data-horizontal/tabs:h-auto sm:[mask-image:none]"
+              className="mt-3 -mb-px w-full justify-start gap-1 overflow-x-auto sm:gap-0 group-data-horizontal/tabs:h-auto"
             >
               <TabsTrigger value={ALL} className={tabClass}>
                 Tous
               </TabsTrigger>
-              {categories.map((category) => (
+              {topCategories.map((category) => (
                 <TabsTrigger key={category.slug} value={category.slug} className={tabClass}>
                   {category.shortName}
                 </TabsTrigger>
@@ -197,13 +210,54 @@ export function ToolExplorer({
             </TabsList>
           </ToolBandPanel>
 
-          {[ALL, ...categories.map((c) => c.slug)].map((value) => (
-            <TabsContent key={value} value={value}>
+          {[ALL, ...topCategories.map((c) => c.slug)].map((value) => (
+            <TabsContent key={value} value={value} className="flex flex-col gap-6">
+              {value === tab && subcategories.length > 0 ? (
+                <SubcategoryFilter
+                  label={`Sous-catégories : ${topCategories.find((c) => c.slug === tab)?.name ?? ""}`}
+                  options={subcategories}
+                  value={filter === tab ? ALL : filter}
+                  onChange={setSubTab}
+                />
+              ) : null}
               {content}
             </TabsContent>
           ))}
         </Tabs>
       </ToolBand>
     </>
+  );
+}
+
+interface SubcategoryFilterProps {
+  label: string;
+  options: readonly ToolCategory[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
+const chipClass =
+  "inline-flex h-9 flex-none items-center rounded-full px-4 text-sm font-medium ring-1 ring-border transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:ring-primary";
+
+/** Filtre secondaire en pastilles, affiché sous un onglet qui a des sous-catégories. */
+function SubcategoryFilter({ label, options, value, onChange }: SubcategoryFilterProps) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+    >
+      {[{ slug: ALL, shortName: "Tout" }, ...options].map((option) => (
+        <button
+          key={option.slug}
+          type="button"
+          aria-pressed={value === option.slug}
+          onClick={() => onChange(option.slug)}
+          className={chipClass}
+        >
+          {option.shortName}
+        </button>
+      ))}
+    </div>
   );
 }

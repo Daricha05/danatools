@@ -1,4 +1,4 @@
-import { getCategoriesWithTools } from "@/lib/tools/registry";
+import { getTopLevelCategoriesWithTools } from "@/lib/tools/registry";
 
 export interface NavLink {
   label: string;
@@ -32,7 +32,7 @@ const plannedFooterNav: { title: string; links: PlannedLink[] }[] = [
     title: "Outils",
     links: [
       { label: "Tous les outils", href: TOOLS_PATH, ready: true },
-      ...getCategoriesWithTools().map((category) => ({
+      ...getTopLevelCategoriesWithTools().map((category) => ({
         label: category.name,
         href: `/categories/${category.slug}`,
         ready: true,

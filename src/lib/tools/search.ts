@@ -22,7 +22,14 @@ export function searchTools(
   const terms = normalizeText(query).split(/\s+/).filter(Boolean);
   if (terms.length === 0) return [...tools];
 
-  const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
+  // Nom de la catégorie suivi de celui de sa parente : « informatique » trouve aussi les outils DevOps.
+  const names = new Map(categories.map((c) => [c.slug, c.name]));
+  const categoryNames = new Map(
+    categories.map((c) => [
+      c.slug,
+      [c.name, c.parent ? (names.get(c.parent) ?? "") : ""].join(" "),
+    ]),
+  );
   const matches: { tool: ToolDefinition; nameHit: boolean }[] = [];
 
   for (const tool of tools) {

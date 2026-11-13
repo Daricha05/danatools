@@ -5,12 +5,10 @@ test.describe("Catalogue, catégories et pages outils", () => {
     await page.goto("/tools");
     await expect(page.getByRole("heading", { level: 1, name: "Tous les outils" })).toBeVisible();
     const panel = page.getByRole("region", { name: "Catalogue" });
-    await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(8);
+    await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(19);
 
     await panel.getByLabel("Trier les outils").selectOption("alpha");
-    await expect(panel.getByRole("heading", { level: 3 }).first()).toHaveText(
-      "Calculateur de marge",
-    );
+    await expect(panel.getByRole("heading", { level: 3 }).first()).toHaveText("Calculateur chmod");
   });
 
   test("la navigation « Outils » mène au catalogue", async ({ page, isMobile }) => {
@@ -28,19 +26,24 @@ test.describe("Catalogue, catégories et pages outils", () => {
   });
 
   test("une page catégorie affiche ses outils et les autres catégories", async ({ page }) => {
-    await page.goto("/categories/developpeurs");
-    await expect(page.getByRole("heading", { level: 1, name: "Développeurs" })).toBeVisible();
+    await page.goto("/categories/devops-systeme");
+    await expect(page.getByRole("heading", { level: 1, name: "DevOps & système" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 3 })).toHaveText([
-      "Générateur de QR code",
-      "Formateur JSON",
-      "Générateur de mots de passe",
+      "Convertisseur de timestamp Unix",
+      "Calculateur chmod",
+      "Calculateur CIDR et sous-réseau",
     ]);
+    await expect(page.getByRole("navigation", { name: "Fil d'Ariane" })).toContainText(
+      "Informatique",
+    );
     await page
       .getByRole("navigation", { name: "Autres catégories" })
-      .getByRole("link")
-      .first()
+      .getByRole("link", { name: "Informatique", exact: true })
       .click();
-    await expect(page).toHaveURL(/\/categories\/business-finance$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/categories\/informatique$/, { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1, name: "Informatique" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "DevOps & système" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 3 })).toHaveCount(14);
   });
 
   test("une page d'outil est indexable, avec fil d'Ariane et outils connexes", async ({ page }) => {
@@ -76,7 +79,7 @@ test.describe("Catalogue, catégories et pages outils", () => {
   }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("/tools</loc>");
-    expect(sitemap).toContain("/categories/developpeurs</loc>");
+    expect(sitemap).toContain("/categories/devops-systeme</loc>");
     expect(sitemap).toContain("/tools/calculateur-tva</loc>");
     expect(sitemap).toContain("/tools/generateur-facture</loc>");
     const robots = await (await request.get("/robots.txt")).text();

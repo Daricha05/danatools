@@ -24,11 +24,24 @@ describe("searchTools", () => {
 
   it("cherche aussi dans les mots-clés et la catégorie", () => {
     expect(slugs("invoice")).toEqual(["generateur-facture"]);
-    expect(slugs("développeurs")).toEqual([
-      "generateur-qr-code",
-      "formateur-json",
-      "generateur-mot-de-passe",
+    expect(slugs("devops")).toEqual([
+      "convertisseur-timestamp",
+      "calculateur-chmod",
+      "calculateur-cidr",
     ]);
+    expect(slugs("sécurité")).toEqual(
+      expect.arrayContaining([
+        "generateur-mot-de-passe",
+        "generateur-hash",
+        "generateur-uuid",
+        "decodeur-jwt",
+      ]),
+    );
+    expect(slugs("bearer")).toEqual(["decodeur-jwt"]);
+    expect(slugs("404")).toEqual(["codes-http"]);
+    expect(slugs("sha256")).toEqual(["generateur-hash"]);
+    expect(slugs("guid")).toEqual(["generateur-uuid"]);
+    expect(slugs("expression reguliere")).toEqual(["testeur-regex"]);
   });
 
   it("exige tous les termes et place les correspondances de nom en premier", () => {
@@ -40,5 +53,12 @@ describe("searchTools", () => {
 
   it("renvoie une liste vide quand rien ne correspond", () => {
     expect(slugs("photoshop")).toEqual([]);
+  });
+
+  it("trouve les outils d'une sous-catégorie par le nom de la catégorie parente", () => {
+    const found = slugs("informatique");
+    expect(found).toContain("calculateur-cidr");
+    expect(found).toContain("decodeur-jwt");
+    expect(found).not.toContain("calculateur-tva");
   });
 });

@@ -107,6 +107,14 @@ Le code se trouve dans `src/features/tools/documents/`. Les deux outils partagen
 
   Rien n'est envoyé à un serveur.
 
+### Testeur d'expressions régulières
+
+L'expression est exécutée dans un Web Worker (`src/features/tools/regex/regex.worker.ts`). Le worker est interrompu au bout de 1,5 s : une expression à « retour arrière catastrophique », comme `(a+)+$`, ne peut donc pas bloquer la page. Les autres outils pour développeurs (Base64, URL, UUID, hash) fonctionnent avec les API natives du navigateur (`TextEncoder`, `crypto.getRandomValues`, `crypto.subtle`), sans dépendance.
+
+### Outils techniques sans dépendance (lot A)
+
+Décodeur JWT, convertisseur de timestamp, calculateur chmod, calculateur CIDR (IPv4), codes HTTP et convertisseur de couleurs : logique pure dans `src/features/tools/<outil>/*.ts`, testée avec Vitest, et API `Intl` pour les fuseaux horaires. Le décodeur JWT ne vérifie **pas** la signature, et l'interface le dit. L'heure courante passe par `useNow` (`src/lib/use-now.ts`), qui vaut `null` au prérendu.
+
 ### Taux de change
 
 Le convertisseur de devises utilise l'accès libre d'[ExchangeRate-API](https://www.exchangerate-api.com/docs/free) (`https://open.er-api.com/v6/latest/EUR`). Il ne demande pas de clé, est mis à jour une fois par jour et couvre MGA et XOF.

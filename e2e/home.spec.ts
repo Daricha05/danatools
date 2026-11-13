@@ -4,9 +4,9 @@ test.describe("Accueil : recherche et catégories", () => {
   test("affiche les 8 outils avec leur statut honnête", async ({ page }) => {
     await page.goto("/");
     const panel = page.getByRole("region", { name: "Outils" });
-    await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(8);
-    // Les 8 outils du MVP sont livrés : chaque carte est un lien.
-    await expect(panel.getByRole("link")).toHaveCount(8);
+    await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(19);
+    // Tous les outils sont livrés : chaque carte est un lien.
+    await expect(panel.getByRole("link")).toHaveCount(19);
     await expect(panel.getByText("Bientôt disponible")).toHaveCount(0);
     await expect(panel.getByRole("link", { name: "Calculateur de TVA" })).toHaveAttribute(
       "href",
@@ -31,21 +31,42 @@ test.describe("Accueil : recherche et catégories", () => {
     await expect(panel.getByText(/Aucun outil ne correspond/)).toBeVisible();
     await panel.getByRole("button", { name: "Voir tous les outils" }).click();
     await expect(search).toHaveValue("");
-    await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(8);
+    await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(19);
   });
 
-  test("filtre par catégorie avec les onglets", async ({ page }) => {
+  test("filtre par catégorie puis par sous-catégorie", async ({ page }) => {
     await page.goto("/");
     const panel = page.getByRole("region", { name: "Outils" });
-    await panel.getByRole("tab", { name: "Développeurs" }).click();
-    await expect(panel.getByRole("tab", { name: "Développeurs" })).toHaveAttribute(
+    await expect(panel.getByRole("tab")).toHaveText([
+      "Tous",
+      "Business",
+      "Conversion",
+      "Informatique",
+    ]);
+
+    await panel.getByRole("tab", { name: "Informatique" }).click();
+    await expect(panel.getByRole("tab", { name: "Informatique" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
+    await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(14);
+
+    const subFilter = panel.getByRole("group", { name: "Sous-catégories : Informatique" });
+    await subFilter.getByRole("button", { name: "Sécurité" }).click();
+    await expect(subFilter.getByRole("button", { name: "Sécurité" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await expect(panel.getByRole("heading", { level: 3 })).toHaveText([
-      "Générateur de QR code",
-      "Formateur JSON",
       "Générateur de mots de passe",
+      "Générateur d'UUID",
+      "Générateur de hash",
+      "Décodeur JWT",
     ]);
+
+    // Changer d'onglet principal réinitialise la sous-catégorie.
+    await panel.getByRole("tab", { name: "Business" }).click();
+    await expect(subFilter).toHaveCount(0);
+    await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(4);
   });
 });

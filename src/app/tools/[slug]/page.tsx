@@ -41,6 +41,7 @@ export default async function ToolPage({ params }: PageProps<"/tools/[slug]">) {
   if (!tool) notFound();
 
   const category = getCategoryBySlug(tool.category);
+  const parentCategory = category?.parent ? getCategoryBySlug(category.parent) : undefined;
   const content = getToolContent(tool.slug);
   const related = getRelatedTools(tool, 3);
   const Workspace = tool.status === "available" ? toolWorkspaces[tool.slug] : undefined;
@@ -48,6 +49,9 @@ export default async function ToolPage({ params }: PageProps<"/tools/[slug]">) {
   const crumbs = [
     { name: "Accueil", path: "/" },
     { name: "Outils", path: "/tools" },
+    ...(parentCategory
+      ? [{ name: parentCategory.name, path: `/categories/${parentCategory.slug}` }]
+      : []),
     ...(category ? [{ name: category.name, path: `/categories/${category.slug}` }] : []),
     { name: tool.name, path: `/tools/${tool.slug}` },
   ];

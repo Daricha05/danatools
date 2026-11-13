@@ -1,6 +1,21 @@
 import type { ToolContent } from "@/lib/tools/content";
 import { currencyContent } from "./currency/content";
 import { invoiceContent, quoteContent } from "./documents/content";
+import {
+  base64Content,
+  hashContent,
+  regexContent,
+  urlContent,
+  uuidContent,
+} from "./dev-tools-content";
+import {
+  chmodContent,
+  cidrContent,
+  colorContent,
+  httpStatusContent,
+  jwtContent,
+  timestampContent,
+} from "./dev-tools-content-lot-a";
 import { jsonContent } from "./json/content";
 import { marginContent } from "./margin/content";
 import { passwordContent } from "./password/content";
@@ -17,6 +32,17 @@ const toolContent: Partial<Record<string, ToolContent>> = {
   "generateur-qr-code": qrCodeContent,
   "generateur-facture": invoiceContent,
   "generateur-devis": quoteContent,
+  "encodeur-base64": base64Content,
+  "encodeur-url": urlContent,
+  "generateur-uuid": uuidContent,
+  "generateur-hash": hashContent,
+  "testeur-regex": regexContent,
+  "decodeur-jwt": jwtContent,
+  "convertisseur-timestamp": timestampContent,
+  "calculateur-chmod": chmodContent,
+  "calculateur-cidr": cidrContent,
+  "codes-http": httpStatusContent,
+  "convertisseur-couleurs": colorContent,
 };
 
 export function getToolContent(slug: string): ToolContent | undefined {

@@ -9,6 +9,17 @@ const TOOLS = [
   "convertisseur-devises",
   "generateur-facture",
   "generateur-devis",
+  "encodeur-base64",
+  "encodeur-url",
+  "generateur-uuid",
+  "generateur-hash",
+  "testeur-regex",
+  "decodeur-jwt",
+  "convertisseur-timestamp",
+  "calculateur-chmod",
+  "calculateur-cidr",
+  "codes-http",
+  "convertisseur-couleurs",
 ];
 
 const PAGES = [

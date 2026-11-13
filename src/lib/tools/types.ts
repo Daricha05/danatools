@@ -15,7 +15,18 @@ export type ToolIconName =
   | "arrow-left-right"
   | "qr-code"
   | "braces"
-  | "key-round";
+  | "key-round"
+  | "binary"
+  | "link"
+  | "fingerprint"
+  | "hash"
+  | "regex"
+  | "ticket"
+  | "clock"
+  | "folder-lock"
+  | "network"
+  | "server"
+  | "palette";
 
 export interface ToolCategory {
   /** Slug stable, sans accent (utilisé dans `/categories/[slug]`). */
@@ -24,6 +35,8 @@ export interface ToolCategory {
   /** Libellé court pour les onglets. */
   shortName: string;
   description: string;
+  /** Slug de la catégorie parente : la catégorie est alors une sous-catégorie (un seul niveau). */
+  parent?: string;
 }
 
 export interface ToolDefinition {

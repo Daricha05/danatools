@@ -11,7 +11,9 @@ import { breadcrumbJsonLd } from "@/lib/seo/structured-data";
 import {
   getCategoriesWithTools,
   getCategoryBySlug,
+  getSubcategories,
   getToolsByCategory,
+  getTopLevelCategoriesWithTools,
 } from "@/lib/tools/registry";
 
 export function generateStaticParams() {
@@ -37,18 +39,23 @@ export default async function CategoryPage({ params }: PageProps<"/categories/[s
   const categoryTools = getToolsByCategory(slug);
   if (!category || categoryTools.length === 0) notFound();
 
-  const otherCategories = getCategoriesWithTools().filter((c) => c.slug !== category.slug);
+  const parent = category.parent ? getCategoryBySlug(category.parent) : undefined;
+  const subcategories = getSubcategories(category.slug);
+  // Sous-catégorie : ses voisines puis la parente ; sinon les autres catégories principales.
+  const otherCategories = parent
+    ? [...getSubcategories(parent.slug).filter((c) => c.slug !== category.slug), parent]
+    : getTopLevelCategoriesWithTools().filter((c) => c.slug !== category.slug);
+  const trail = [
+    ...(parent ? [{ name: parent.name, path: `/categories/${parent.slug}` }] : []),
+    { name: category.name, path: `/categories/${category.slug}` },
+  ];
   const count = `${categoryTools.length} outil${categoryTools.length > 1 ? "s" : ""}`;
 
   return (
     <>
       <JsonLd
         data={breadcrumbJsonLd(
-          [
-            { name: "Accueil", path: "/" },
-            { name: "Outils", path: "/tools" },
-            { name: category.name, path: `/categories/${category.slug}` },
-          ],
+          [{ name: "Accueil", path: "/" }, { name: "Outils", path: "/tools" }, ...trail],
           siteConfig.url,
         )}
       />
@@ -58,6 +65,7 @@ export default async function CategoryPage({ params }: PageProps<"/categories/[s
           items={[
             { label: "Accueil", href: "/" },
             { label: "Outils", href: "/tools" },
+            ...(parent ? [{ label: parent.name, href: `/categories/${parent.slug}` }] : []),
             { label: category.name },
           ]}
         />
@@ -75,9 +83,46 @@ export default async function CategoryPage({ params }: PageProps<"/categories/[s
           titleId="outils-categorie"
           aside={<p className="text-sm text-muted-foreground">{count}</p>}
         />
-        <div className="mt-6">
-          <ToolGrid tools={categoryTools} />
-        </div>
+        {subcategories.length > 0 ? (
+          <>
+            <nav aria-label="Sous-catégories" className="mt-6">
+              <ul className="flex flex-wrap gap-2">
+                {subcategories.map((sub) => (
+                  <li key={sub.slug}>
+                    <a
+                      href={`#${sub.slug}`}
+                      className="inline-flex h-9 items-center rounded-full bg-card px-4 text-sm font-medium ring-1 ring-border transition-colors hover:bg-muted"
+                    >
+                      {sub.shortName}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            {subcategories.map((sub) => (
+              <section
+                key={sub.slug}
+                id={sub.slug}
+                aria-labelledby={`${sub.slug}-titre`}
+                className="mt-10 scroll-mt-24"
+              >
+                <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 id={`${sub.slug}-titre`} className="text-xl font-semibold">
+                    <Link href={`/categories/${sub.slug}`} className="hover:underline">
+                      {sub.name}
+                    </Link>
+                  </h2>
+                  <p className="text-sm text-muted-foreground">{sub.description}</p>
+                </div>
+                <ToolGrid tools={getToolsByCategory(sub.slug)} />
+              </section>
+            ))}
+          </>
+        ) : (
+          <div className="mt-6">
+            <ToolGrid tools={categoryTools} />
+          </div>
+        )}
 
         {otherCategories.length > 0 ? (
           <nav aria-labelledby="autres-categories" className="mt-14">
