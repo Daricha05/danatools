@@ -197,7 +197,7 @@ export function ToolExplorer({
             <TabsList
               variant="line"
               aria-label="Catégories d'outils"
-              className="mt-3 -mb-px w-full justify-start gap-1 overflow-x-auto sm:gap-0 group-data-horizontal/tabs:h-auto"
+              className="mt-3 -mb-px w-full justify-start gap-1 overflow-x-auto group-data-horizontal/tabs:h-auto sm:gap-0"
             >
               <TabsTrigger value={ALL} className={tabClass}>
                 Tous
