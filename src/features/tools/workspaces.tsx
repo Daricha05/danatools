@@ -24,6 +24,9 @@ export const toolWorkspaces: Partial<Record<string, ComponentType>> = {
   "encodeur-base64": dynamic(() =>
     import("./base64/base64-converter").then((m) => m.Base64Converter),
   ),
+  "convertisseur-glb-base64": dynamic(() =>
+    import("./glb/glb-converter").then((m) => m.GlbConverter),
+  ),
   "encodeur-url": dynamic(() => import("./url/url-converter").then((m) => m.UrlConverter)),
   "generateur-uuid": dynamic(() => import("./uuid/uuid-generator").then((m) => m.UuidGenerator)),
   "generateur-hash": dynamic(() => import("./hash/hash-generator").then((m) => m.HashGenerator)),

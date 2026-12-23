@@ -1,6 +1,7 @@
 import {
   ArrowLeftRightIcon,
   BinaryIcon,
+  BoxIcon,
   BracesIcon,
   ClipboardListIcon,
   Clock3Icon,
@@ -43,6 +44,7 @@ const icons: Record<ToolIconName, LucideIcon> = {
   network: NetworkIcon,
   server: ServerIcon,
   palette: PaletteIcon,
+  box: BoxIcon,
 };
 
 /** Icône d'un outil à partir de son nom dans le registre (décorative par défaut). */

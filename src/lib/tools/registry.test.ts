@@ -31,8 +31,8 @@ describe("registre des outils", () => {
     for (const tool of tools.filter((t) => t.ribbon)) expect(tool.featured).toBe(true);
   });
 
-  it("contient les 19 outils livrés", () => {
-    expect(tools).toHaveLength(19);
+  it("contient les 20 outils livrés", () => {
+    expect(tools).toHaveLength(20);
     expect(getToolBySlug("calculateur-tva")?.name).toBe("Calculateur de TVA");
     expect(getToolBySlug("inconnu")).toBeUndefined();
   });
@@ -81,7 +81,7 @@ describe("registre des outils", () => {
 
   it("une catégorie principale regroupe les outils de ses sous-catégories", () => {
     const slugs = getToolsByCategory("informatique").map((t) => t.slug);
-    expect(slugs).toHaveLength(14);
+    expect(slugs).toHaveLength(15);
     expect(slugs).toContain("calculateur-chmod");
     expect(slugs).not.toContain("calculateur-tva");
   });

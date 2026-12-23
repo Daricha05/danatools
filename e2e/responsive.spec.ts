@@ -10,6 +10,7 @@ const TOOLS = [
   "generateur-facture",
   "generateur-devis",
   "encodeur-base64",
+  "convertisseur-glb-base64",
   "encodeur-url",
   "generateur-uuid",
   "generateur-hash",

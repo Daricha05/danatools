@@ -5,7 +5,7 @@ test.describe("Catalogue, catégories et pages outils", () => {
     await page.goto("/tools");
     await expect(page.getByRole("heading", { level: 1, name: "Tous les outils" })).toBeVisible();
     const panel = page.getByRole("region", { name: "Catalogue" });
-    await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(19);
+    await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(20);
 
     await panel.getByLabel("Trier les outils").selectOption("alpha");
     await expect(panel.getByRole("heading", { level: 3 }).first()).toHaveText("Calculateur chmod");
@@ -43,7 +43,7 @@ test.describe("Catalogue, catégories et pages outils", () => {
     await expect(page).toHaveURL(/\/categories\/informatique$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1, name: "Informatique" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "DevOps & système" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 3 })).toHaveCount(14);
+    await expect(page.getByRole("heading", { level: 3 })).toHaveCount(15);
   });
 
   test("une page d'outil est indexable, avec fil d'Ariane et outils connexes", async ({ page }) => {

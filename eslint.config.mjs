@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "test-results/**",
     // Skills et outils d'agent tiers (code minifié non maintenu ici) :
     ".claude/**",
+    // Encodeur/décodeur Draco copiés depuis draco3dgltf (code minifié tiers) :
+    "public/draco/**",
   ]),
 ]);
 

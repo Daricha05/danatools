@@ -8,6 +8,7 @@ test-results
 package-lock.json
 next-env.d.ts
 *.docx
+public/draco
 
 # Documents de spécification et fichiers d’instructions : jamais reformatés automatiquement
 docs

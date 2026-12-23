@@ -26,7 +26,8 @@ export type ToolIconName =
   | "folder-lock"
   | "network"
   | "server"
-  | "palette";
+  | "palette"
+  | "box";
 
 export interface ToolCategory {
   /** Slug stable, sans accent (utilisé dans `/categories/[slug]`). */

@@ -16,6 +16,7 @@ import {
   jwtContent,
   timestampContent,
 } from "./dev-tools-content-lot-a";
+import { glbBase64Content } from "./glb/content";
 import { jsonContent } from "./json/content";
 import { marginContent } from "./margin/content";
 import { passwordContent } from "./password/content";
@@ -33,6 +34,7 @@ const toolContent: Partial<Record<string, ToolContent>> = {
   "generateur-facture": invoiceContent,
   "generateur-devis": quoteContent,
   "encodeur-base64": base64Content,
+  "convertisseur-glb-base64": glbBase64Content,
   "encodeur-url": urlContent,
   "generateur-uuid": uuidContent,
   "generateur-hash": hashContent,

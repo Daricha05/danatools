@@ -167,6 +167,27 @@ export const tools: readonly ToolDefinition[] = [
     status: "available",
   },
   {
+    slug: "convertisseur-glb-base64",
+    name: "Convertisseur GLB en Base64",
+    description:
+      "Compressez vos modèles 3D .glb et convertissez-les en base64 pour le champ metadata d'un style Mapbox.",
+    category: "encodage-conversion",
+    keywords: [
+      "glb",
+      "gltf",
+      "3d",
+      "modèle 3d",
+      "base64",
+      "mapbox",
+      "metadata",
+      "draco",
+      "compresser",
+      "data url",
+    ],
+    icon: "box",
+    status: "available",
+  },
+  {
     slug: "encodeur-url",
     name: "Encodeur / décodeur d'URL",
     description:
